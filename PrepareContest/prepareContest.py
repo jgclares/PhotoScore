@@ -86,7 +86,7 @@ contest_params = {
     "sort_column_index": [social_sort_column_index, aumbert_sort_column_index, cartel_sort_column_index],
     "dest_url_col_index": [social_dest_url_col_index, aumbert_dest_url_col_index, cartel_dest_url_col_index],
     "copy_url_col_index": [social_dest_url_col_index+1, aumbert_dest_url_col_index+1, cartel_dest_url_col_index+1], 
-    "al_jurado_parent_folder": ["PUNTUACIONES SOCIAL", "PUNTUACIONES SOCIAL", "PUNTUACIONES SOCIAL"],
+    "al_jurado_parent_folder": ["COMPARTIDO JURADO SOCIAL", "COMPARTIDO JURADO AGUSTI", "COMPARTIDO JURADO CARTEL"],
     "al_jurado_folder_name": ["AL JURADO", "AL JURADO", "AL JURADO"]
 }
 
