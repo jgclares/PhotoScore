@@ -29,7 +29,8 @@ BASE_RETRY_DELAY = 1
 # HiDrive API credentials
 CLIENT_ID = "9fe1b9ad74d3891f14e1270708c20780"
 CLIENT_SECRET = "6d350ec3781bb674ef0dabe1688a2060"
-REFRESH_TOKEN = "rt-znct5efv2boz6avorywgpsxwnu8w"
+REFRESH_TOKEN = "rt-g2bi7rsqqi6avqhrzpudqhvlhitf"
+#REFRESH_TOKEN = "rt-znct5efv2boz6avorywgpsxwnu8w"
 
 # Social contest: Source spreadsheet parameters  usuario info@photosagrera.com de Google Drive
 # "Mi Unidad > PUNTUACIONES SOCIAL > Puntuaciones Concurso Social"                          
