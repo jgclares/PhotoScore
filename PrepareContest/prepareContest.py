@@ -58,6 +58,20 @@ aumbert_randomize_order = True
 aumbert_sort_column_index = 11  # Column index for random sort key Ramdom Sort key (0-based, column L in the sheet) - increased by 1 due to AL JURADO column insertion
 aumbert_dest_url_col_index = 9  # Column index for Photo URL ID in the source data (0-based, column J in the sheet)
 
+#Josep Lluís Roig Contest: Source spreadsheet parameters  usuario concursos@photosagrera.com de Google Drive
+# "Mi Unidad > CONCURSOS> CONCURSO 2026 > PREMIO JOSEP LLUIS ROIG 2026 > FORMULARIO Y DATOS > Datos Premio JOSEP LLUIS ROIG 2026"
+jlroig_source_sheet_id = '15rlQaiS1abAPNlFD2S8n4kDYxpvblZxL1brcZxiEE2U'
+jlroig_origen_numcols = 9
+jlroig_headers = ["Nº Foto", "Archivo", "Timestamp", "Email", "Autor", "Teléfono", "Es Miembro", "Federado", "ID federación", "Asocicación", "Photo URL ID", "AL JURADO Photo URL ID", "Random Sort Key", "Total Puntos"]
+jlroig_dest_numcols = len(jlroig_headers)
+jlroig_base_path = "/users/photosagrera/PREMI JOSEP ROIG/Concurso 2026"
+jlroig_originals_path = f"{jlroig_base_path}/Originales"
+jlroig_numbered_path = f"{jlroig_base_path}/Numeradas"
+jlroig_randomize_order = True
+jlroig_sort_column_index = 12  # Column index for random sort key Ramdom Sort key (0-based, column L in the sheet) - increased by 1 due to AL JURADO column insertion
+jlroig_dest_url_col_index = 10  # Column index for Photo URL ID in the source data (0-based, column J in the sheet)
+
+
 #Cartel FM Contest: Source spreadsheet parameters  usuario fmlasagrera@photosagrera.com de Google Drive
 # "Mi Unidad > CONCURSOS> CONCURSO 2026 > CARTEL FESTA MAJOR"
 cartel_source_sheet_id = '1cjnmoPTwAvlL_NY44d-wT6wC2ev6r2IVki4Jwe8PTwM'
@@ -72,22 +86,23 @@ cartel_sort_column_index = 8  # Column index for random sort key Random Sort key
 cartel_dest_url_col_index = 6  # Column index for Photo URL ID in the source data (0-based, column G in the sheet)
 
 # Global dictionary to access contest parameters by name
-# Index 0: social_* values | Index 1: aumbert_* values | Index 2: cartel_* values
+# Index 0: social_* values | Index 1: aumbert_* values | Index 2: jlroig_* values | Index 3: cartel_* values
 contest_params = {
-    "contest_name": ["Puntuaciones Concurso Social", "Concurso Agustí Umbert", "Concurso Festa Major de La Sagrera"],
-    "source_sheet_id": [social_source_sheet_id, aumbert_source_sheet_id, cartel_source_sheet_id],
-    "headers": [social_headers, aumbert_headers, cartel_headers],
-    "origen_numcols": [social_origen_numcols, aumbert_origen_numcols, cartel_origen_numcols],
-    "dest_numcols": [social_dest_numcols, aumbert_dest_numcols, cartel_dest_numcols],
-    "base_path": [social_base_path, aumbert_base_path, cartel_base_path],
-    "originals_path": [social_originals_path, aumbert_originals_path, cartel_originals_path],
-    "numbered_path": [social_numbered_path, aumbert_numbered_path, cartel_numbered_path],
-    "randomize_order": [social_randomize_order, aumbert_randomize_order, cartel_randomize_order],
-    "sort_column_index": [social_sort_column_index, aumbert_sort_column_index, cartel_sort_column_index],
-    "dest_url_col_index": [social_dest_url_col_index, aumbert_dest_url_col_index, cartel_dest_url_col_index],
-    "copy_url_col_index": [social_dest_url_col_index+1, aumbert_dest_url_col_index+1, cartel_dest_url_col_index+1], 
-    "al_jurado_parent_folder": ["COMPARTIDO JURADO SOCIAL", "COMPARTIDO JURADO AGUSTI", "COMPARTIDO JURADO CARTEL"],
-    "al_jurado_folder_name": ["AL JURADO", "AL JURADO", "AL JURADO"]
+    "contest_name": ["Puntuaciones Concurso Social", "Concurso Agustí Umbert", "Concurso Josep Lluís Roig", "Concurso Cartel Festa Major"],
+    "source_sheet_id": [social_source_sheet_id, aumbert_source_sheet_id, jlroig_source_sheet_id, cartel_source_sheet_id],
+    "headers": [social_headers, aumbert_headers, jlroig_headers, cartel_headers],
+    "origen_numcols": [social_origen_numcols, aumbert_origen_numcols, jlroig_origen_numcols, cartel_origen_numcols],
+    "dest_numcols": [social_dest_numcols, aumbert_dest_numcols, jlroig_dest_numcols, cartel_dest_numcols],
+    "base_path": [social_base_path, aumbert_base_path, jlroig_base_path, cartel_base_path],
+    "originals_path": [social_originals_path, aumbert_originals_path, jlroig_originals_path, cartel_originals_path],
+    "numbered_path": [social_numbered_path, aumbert_numbered_path, jlroig_numbered_path, cartel_numbered_path],
+    "randomize_order": [social_randomize_order, aumbert_randomize_order, jlroig_randomize_order, cartel_randomize_order],
+    "sort_column_index": [social_sort_column_index, aumbert_sort_column_index, jlroig_sort_column_index, cartel_sort_column_index],
+    "dest_url_col_index": [social_dest_url_col_index, aumbert_dest_url_col_index, jlroig_dest_url_col_index, cartel_dest_url_col_index],
+    "copy_url_col_index": [social_dest_url_col_index+1, aumbert_dest_url_col_index+1, jlroig_dest_url_col_index+1, cartel_dest_url_col_index+1], 
+    "al_jurado_parent_folder": ["COMPARTIDO JURADO SOCIAL", "COMPARTIDO JURADO AGUSTI", "COMPARTIDO JURADO JLROIG", "COMPARTIDO JURADO CARTELL"],
+    "al_jurado_folder_name": ["AL JURADO", "AL JURADO", "AL JURADO", "AL JURADO"],
+    "contest_user_email": ["info@photosagrera.com", "concursos@photosagrera.com", "concursos@photosagrera.com", "concursos@photosagrera.com"]
 }
 
 # Column properties configuration: width (in pixels) and hidden status
@@ -101,6 +116,7 @@ column_properties = {
     "Es Miembro": {"width": 100, "hidden": False},
     "Federado": {"width": 100, "hidden": False},
     "ID federación": {"width": 120, "hidden": False},
+    "Asocicación": {"width": 200, "hidden": False},
     "Photo URL ID": {"width": 150, "hidden": True},
     "AL JURADO Photo URL ID": {"width": 150, "hidden": True},
     "Random Sort Key": {"width": 80, "hidden": True},
@@ -113,7 +129,6 @@ folder_path = "Mi Unidad > PUNTUACIONES SOCIAL > Puntuacines Concurso Social" # 
 
 # Google Sheets API credentials
 scopes = ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive"]
-credentials = Credentials.from_service_account_file("credentials.json", scopes=scopes).with_subject("info@photosagrera.com")
 
 
 #Selected contest index: 0 for Puntuaciones Concurso Social, 1 for Agustí Umbert, 2 for Cartel Fiesta Mayor
@@ -461,7 +476,7 @@ def get_filename_from_google_drive_url(google_drive_api, url):
         logger.error(f"Invalid Google Drive URL: {str(e)}")
         raise
     except Exception as e:
-        logger.error(f"Failed to get filename from URL {url}: {str(e.message)}")
+        logger.error(f"Failed to get filename from URL {url}: {str(e)}")
         raise
 
 
@@ -552,7 +567,7 @@ def create_destination_rows_dataset(source_data, google_drive_api):
                     new_row = [0, filename] + source_row[:num_contest_cols-1] + [url]
                     if randomize_order:
                         random_sort_key = random.randint(1, 10000)
-                        new_row = new_row + [ f"{random_sort_key:05d}"]
+                        new_row = new_row + [""] + [ f"{random_sort_key:05d}"]
 
                     all_rows.append(new_row)
                     logger.debug(f"Prepared row for URL: {url}, Filename: {filename}")
@@ -941,7 +956,7 @@ def create_al_jurado_folder(google_drive_api, selected_contest):
         parent_folder_name = contest_params["al_jurado_parent_folder"][selected_contest]
         al_jurado_folder_name = contest_params["al_jurado_folder_name"][selected_contest]
         
-        # Find parent folder "PUNTUACIONES SOCIAL"
+        # Find parent folder "COMPARTIDO JURADO XXX"
         parent_folder_id = google_drive_api.find_folder_by_name(parent_folder_name)
         
         if not parent_folder_id:
@@ -1092,15 +1107,16 @@ def select_contest_type():
         print(f"1-{contest_params['contest_name'][0]}")
         print(f"2-{contest_params['contest_name'][1]}")
         print(f"3-{contest_params['contest_name'][2]}")
+        print(f"4-{contest_params['contest_name'][3]}")
         print("FIN-Para salir sin procesar ningún concurso")
         print("="*50)
         
-        choice = input("\nIngrese su opción (1, 2, 3 o FIN): ").strip().upper()
+        choice = input("\nIngrese su opción (1, 2, 3, 4 o FIN): ").strip().upper()
         
         if choice == "FIN":
             print("Saliendo del programa...")
             return None
-        elif choice in ["1", "2", "3"]:
+        elif choice in ["1", "2", "3", "4"]:
             selected_contest = int(choice) - 1
             return selected_contest
         else:
@@ -1145,6 +1161,8 @@ def main():
         action = get_command_line_arguments() # Supported actions: all, prepare, folders, upload, rename
         
         # Initialize clients
+        # Impersonate the contest user in the credentials to access the Google Sheet and Drive files
+        credentials = Credentials.from_service_account_file("credentials.json", scopes=scopes).with_subject(contest_params["contest_user_email"][selected_contest])
         gspread_client = gspread.authorize(credentials)
         hidrive_api = HiDriveAPI(CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN)
         google_drive_api = GoogleDriveAPI(credentials)
