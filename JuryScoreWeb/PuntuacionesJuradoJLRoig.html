@@ -200,6 +200,75 @@
             background: linear-gradient(135deg, #f8f9fc 0%, #f3f4f8 100%);
         }
 
+        .page-menu {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1100;
+        }
+
+        .menu-toggle {
+            width: 3rem;
+            height: 3rem;
+            border: none;
+            border-radius: 0.75rem;
+            background: white;
+            color: #4f46e5;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: 3.5rem;
+            right: 0;
+            width: 15rem;
+            overflow: hidden;
+            border-radius: 0.75rem;
+            background: white;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+        }
+
+        .menu-dropdown.open {
+            display: block;
+        }
+
+        .menu-dropdown button {
+            display: block;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: none;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            color: #334155;
+        }
+
+        .menu-dropdown button:hover {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        .menu-status {
+            position: fixed;
+            top: 4.75rem;
+            right: 1rem;
+            z-index: 1200;
+            display: none;
+            max-width: 20rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            background: #1e293b;
+            color: white;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+        }
+
+        .menu-status.visible {
+            display: block;
+        }
+
         /* Loading spinner overlay */
         .loading-overlay {
             display: none;
@@ -287,6 +356,16 @@
     </style>
 </head>
 <body class="text-gray-800 min-h-screen flex flex-col items-center p-6 pt-12">
+    <div class="page-menu" aria-label="Menú d'opcions">
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="page-menu-dropdown" title="Menú">☰</button>
+        <div id="page-menu-dropdown" class="menu-dropdown">
+            <button id="save-scores-menu" type="button">Guardar</button>
+            <button id="sort-score-menu" type="button">Ordenar por puntuación</button>
+            <button id="sort-number-menu" type="button">Ordenar por número</button>
+        </div>
+    </div>
+    <div id="menu-status" class="menu-status" role="status" aria-live="polite"></div>
+
     <div class="w-full max-w-7xl">
         <h1 class="text-2xl font-bold text-center mb-2 gradient-text">
             PUNTUACIONS CONCURSO JOSEP LLUÍS ROIG 2026
@@ -355,12 +434,19 @@
             const successMessage = document.getElementById('success-message');
             const errorMessage = document.getElementById('error-message');
             const loadingOverlay = document.getElementById('loading-overlay');
+            const menuToggle = document.getElementById('menu-toggle');
+            const menuDropdown = document.getElementById('page-menu-dropdown');
+            const saveScoresMenu = document.getElementById('save-scores-menu');
+            const sortScoreMenu = document.getElementById('sort-score-menu');
+            const sortNumberMenu = document.getElementById('sort-number-menu');
+            const menuStatus = document.getElementById('menu-status');
             
 
             let photosCount = 0;
             const scores = [];
             let imageIds = [];
             var contestName = "";
+            let statusTimer = null;
 
             
             // Lista de puntuaciones a usar
@@ -425,6 +511,7 @@
                     quizSection.classList.remove('hidden');
                     quizGrid.innerHTML = '';
                     generateQuizGrid();
+                    await restoreSavedScores(juradoName);
 
                     // Hide loading overlay
                     loadingOverlay.classList.remove('active');
@@ -513,6 +600,120 @@
                 }
             };
 
+            const showMenuStatus = (message) => {
+                menuStatus.textContent = message;
+                menuStatus.classList.add('visible');
+                clearTimeout(statusTimer);
+                statusTimer = setTimeout(() => menuStatus.classList.remove('visible'), 3000);
+            };
+
+            const applyScoresToGrid = () => {
+                Array.from(quizGrid.querySelectorAll('.grid-container')).forEach(row => {
+                    const rowIndex = parseInt(row.getAttribute('data-row-index'), 10);
+                    const score = scores[rowIndex];
+                    row.querySelectorAll('.cell-button').forEach(cell => {
+                        cell.classList.toggle('selected', parseFloat(cell.getAttribute('data-score-value')) === score);
+                    });
+                });
+            };
+
+            const restoreSavedScores = async (juradoName) => {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'getScores',
+                        juradoName: juradoName
+                    });
+                    const response = await fetch(`${WEB_APP_URL_GET}?${params.toString()}`);
+                    const data = await response.json();
+                    if (data.status !== 'success') return;
+
+                    if (data.found && Array.isArray(data.scores)) {
+                        data.scores.slice(0, photosCount).forEach((score, index) => {
+                            scores[index] = score === null || score === '' || isNaN(Number(score)) ? null : Number(score);
+                        });
+                        applyScoresToGrid();
+                        showMenuStatus('Puntuacions guardades carregades.');
+                    }
+                } catch (error) {
+                    console.error('Error carregant les puntuacions guardades:', error);
+                    showMenuStatus('No s’han pogut carregar les puntuacions guardades.');
+                }
+            };
+
+            const saveScoresToSheet = () => {
+                if (quizSection.classList.contains('hidden')) {
+                    showMenuStatus('Inicia la votació abans de guardar.');
+                    return;
+                }
+
+                const data = {
+                    action: 'save',
+                    juradoName: juradoNameInput.value.trim(),
+                    contest: contestName,
+                    scores: scores
+                };
+
+                fetch(WEB_APP_URL_POST, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify(data),
+                    headers: { 'Content-Type': 'application/json' }
+                })
+                .then(() => showMenuStatus('Puntuacions enviades per guardar.'))
+                .catch(error => {
+                    console.error('Error guardant puntuacions:', error);
+                    showMenuStatus('No s’han pogut guardar les puntuacions.');
+                });
+            };
+
+            const sortRows = (sortByScore) => {
+                if (quizSection.classList.contains('hidden')) {
+                    showMenuStatus('Inicia la votació abans de ordenar.');
+                    return;
+                }
+
+                const rows = Array.from(quizGrid.querySelectorAll('.grid-container'));
+                rows.sort((a, b) => {
+                    const aIndex = parseInt(a.getAttribute('data-row-index'), 10);
+                    const bIndex = parseInt(b.getAttribute('data-row-index'), 10);
+                    if (!sortByScore) return (aIndex + 1) - (bIndex + 1);
+
+                    const aScore = scores[aIndex];
+                    const bScore = scores[bIndex];
+                    if (aScore === null && bScore === null) return (aIndex + 1) - (bIndex + 1);
+                    if (aScore === null) return 1;
+                    if (bScore === null) return -1;
+                    return bScore - aScore || (aIndex + 1) - (bIndex + 1);
+                });
+                rows.forEach(row => quizGrid.appendChild(row));
+            };
+
+            menuToggle.addEventListener('click', () => {
+                const isOpen = menuDropdown.classList.toggle('open');
+                menuToggle.setAttribute('aria-expanded', String(isOpen));
+            });
+            saveScoresMenu.addEventListener('click', () => {
+                saveScoresToSheet();
+                menuDropdown.classList.remove('open');
+                menuToggle.setAttribute('aria-expanded', 'false');
+            });
+            sortScoreMenu.addEventListener('click', () => {
+                sortRows(true);
+                menuDropdown.classList.remove('open');
+                menuToggle.setAttribute('aria-expanded', 'false');
+            });
+            sortNumberMenu.addEventListener('click', () => {
+                sortRows(false);
+                menuDropdown.classList.remove('open');
+                menuToggle.setAttribute('aria-expanded', 'false');
+            });
+            document.addEventListener('click', (event) => {
+                if (!event.target.closest('.page-menu')) {
+                    menuDropdown.classList.remove('open');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+
             const handleCellClick = (event) => {
                 const cell = event.currentTarget;
                 const row = cell.closest('.grid-container');
@@ -551,6 +752,7 @@
                 const data = {
                     juradoName: juradoNameInput.value.trim(),
                     contest: contestName,
+                    action: 'submit',
                     scores: scores
                 };
 

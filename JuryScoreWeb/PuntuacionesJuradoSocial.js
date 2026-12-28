@@ -1,19 +1,21 @@
-// Esta versión es compatible con el formulario antiguo Z:\Proyectos\photosagrera\socialScores\code\juryscore\screenentry.hml 
-// y el nuevo Z:\Proyectos\PhotoProjects\socialScore\juryScoreWeb\PuntuacionesJuradoSocial.html 
+// Version 2.2: New features: Save partial contest scores (POST 'save' action) and retrieve scores (GET getScores) Number and Photo score
 
 // La función doPost se activa cuando la Web App recibe una solicitud POST.
 function doPost(e) { 
-  // Parsear el JSON recibido del HTML
-  const data = JSON.parse(e.postData.contents);
-  const juradoName = data.juradoName;
-  const sheetName = data.contestName;
-  const scores = data.scores;
-
-  logToSheet(`Recibida puntuación de ${data.juradoName} para el concurso ${sheetName} con ${scores.length} puntuaciones.`); 
-  // Asegurarse de que el cuerpo de la solicitud no esté vacío
   if (!e || !e.postData || !e.postData.contents) {
     return ContentService.createTextOutput("Error: No data received.");
   }
+
+  // Parsear el JSON recibido del HTML
+  const data = JSON.parse(e.postData.contents);
+  const juradoName = data.juradoName;
+  const scores = data.scores;
+  const sheetName = data.contest;
+  const action = data.action;
+  
+  // Actions 'submit' or 'save' will share this same process for saving scores
+
+  logToSheet(`Recibida acción ${action} para el concurso ${sheetName} del jurado ${data.juradoName} con ${scores.length} puntuaciones.`); 
 
  // Default behavior: return config and numRows
     // Get configuration first
@@ -36,17 +38,25 @@ function doPost(e) {
     return ContentService.createTextOutput(`No s'ha trobat el full per a les puntuacions: ${config.CONCURS}.`).setMimeType(ContentService.MimeType.TEXT);
   }
 
-  // Encuentra la siguiente columna vacía
-  const lastCol = sheet.getLastColumn();
-  const newCol = lastCol + 1;
-
-  // Escribe el nombre del jurado en la cabecera
-  sheet.getRange(1, newCol).setValue(juradoName);
+  // Reutiliza la columna del jurado si ya existe; así Guardar puede
+  // continuar una votación sin crear columnas duplicadas.
+  let juryCol = null;
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  for (let i = 0; i < headers.length; i++) {
+    if (String(headers[i]).trim() === String(juradoName).trim()) {
+      juryCol = i + 1;
+      break;
+    }
+  }
+  if (!juryCol) {
+    juryCol = sheet.getLastColumn() + 1;
+    sheet.getRange(1, juryCol).setValue(juradoName);
+  }
 
   // Inserta cada puntuación en la fila correspondiente
   for (let i = 0; i < scores.length; i++) {
     // +2 porque la primera fila es cabecera y los datos empiezan en la segunda
-    sheet.getRange(i + 2, newCol).setValue(scores[i]);
+    sheet.getRange(i + 2, juryCol).setValue(scores[i] === null ? "" : scores[i]);
   }
 
   // Devolver una respuesta para indicar que la operación fue exitosa
@@ -87,6 +97,37 @@ function doGet(e) {
           status: "error"
         })).setMimeType(ContentService.MimeType.JSON);
       }
+    }
+
+    if (action === 'getScores') {
+      const juradoName = e.parameter.juradoName ? String(e.parameter.juradoName).trim() : '';
+      const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(config.CONCURS);
+      if (!sheet) {
+        return ContentService.createTextOutput(JSON.stringify({
+          error: `No s'ha trobat el full per a les puntuacions del mes ${config.CONCURS}.`,
+          status: "error"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      let juryCol = null;
+      const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      for (let i = 0; i < headers.length; i++) {
+        if (String(headers[i]).trim() === juradoName) {
+          juryCol = i + 1;
+          break;
+        }
+      }
+
+      const numRows = sheet.getLastRow() - 1;
+      const scores = juryCol
+        ? sheet.getRange(2, juryCol, numRows, 1).getValues().map(row => row[0] === "" ? null : Number(row[0]))
+        : [];
+
+      return ContentService.createTextOutput(JSON.stringify({
+        scores: scores,
+        found: juryCol !== null,
+        status: "success"
+      })).setMimeType(ContentService.MimeType.JSON);
     }
 
     // If caller requests an image id for a specific row

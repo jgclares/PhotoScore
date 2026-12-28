@@ -68,23 +68,21 @@ jlroig_base_path = "/users/photosagrera/PREMI JOSEP ROIG/Concurso 2026"
 jlroig_originals_path = f"{jlroig_base_path}/Originales"
 jlroig_numbered_path = f"{jlroig_base_path}/Numeradas"
 jlroig_randomize_order = True
-jlroig_sort_column_index = 12  # Column index for random sort key Ramdom Sort key (0-based, column L in the sheet) - increased by 1 due to AL JURADO column insertion
-jlroig_dest_url_col_index = 10  # Column index for Photo URL ID in the source data (0-based, column J in the sheet)
-
+jlroig_sort_column_index = 12  # Column index for random sort key Ramdom Sort key (0-based)
+jlroig_dest_url_col_index = 10  # Column index for Photo URL ID in the source data (0-based)
 
 #Cartel FM Contest: Source spreadsheet parameters  usuario fmlasagrera@photosagrera.com de Google Drive
 # "Mi Unidad > CONCURSOS> CONCURSO 2026 > CARTEL FESTA MAJOR"
-cartel_source_sheet_id = '1cjnmoPTwAvlL_NY44d-wT6wC2ev6r2IVki4Jwe8PTwM'
-cartel_origen_numcols = 5
-cartel_headers = ["Nº Foto", "Archivo", "Timestamp", "Autor", "Email", "Teléfono", "Photo URL ID", "AL JURADO Photo URL ID", "Random Sort Key", "Total Puntos"]
+cartel_source_sheet_id = '1osbYaqc4vqNeK8m0OlkYG_z-tzTnP-1sc5njyI3ytLo'
+cartel_origen_numcols = 6
+cartel_headers = ["Nº Foto", "Archivo", "Timestamp", "Email", "Autor", "Teléfono", "Aceptado", "Photo URL ID", "AL JURADO Photo URL ID", "Random Sort Key", "Total Puntos"]
 cartel_dest_numcols = len(cartel_headers)
 cartel_base_path = "/users/photosagrera/CARTEL FESTA MAJOR/Concurso 2026"
 cartel_originals_path = f"{cartel_base_path}/Originales"
 cartel_numbered_path = f"{cartel_base_path}/Numeradas"
-cartel_randomize_order = False
-cartel_sort_column_index = 8  # Column index for random sort key Random Sort key (0-based, column I in the sheet) - increased by 1 due to AL JURADO column insertion
-cartel_dest_url_col_index = 6  # Column index for Photo URL ID in the source data (0-based, column G in the sheet)
-
+cartel_randomize_order = True
+cartel_sort_column_index = 9  # Column index for random sort key Random Sort key (0-based )
+cartel_dest_url_col_index = 7  # Column index for Photo URL ID in the source data (0-based
 # Global dictionary to access contest parameters by name
 # Index 0: social_* values | Index 1: aumbert_* values | Index 2: jlroig_* values | Index 3: cartel_* values
 contest_params = {
