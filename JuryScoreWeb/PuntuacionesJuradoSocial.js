@@ -1,45 +1,26 @@
-// Version 2.2: New features: Save partial contest scores (POST 'save' action) and retrieve scores (GET getScores) Number and Photo score
+// Version 2.3: Save partial contest scores and update an individual row (POST 'saveRow') as scores are entered
+// Version 2.4: Added saveOnEntry option to automatically save scores when entering a score (POST 'saveRow').
 
 // La función doPost se activa cuando la Web App recibe una solicitud POST.
 function doPost(e) { 
   if (!e || !e.postData || !e.postData.contents) {
-    return ContentService.createTextOutput("Error: No data received.");
+    return ContentService.createTextOutput("Error: DoPost, no contents data received.");
   }
 
   // Parsear el JSON recibido del HTML
   const data = JSON.parse(e.postData.contents);
-  const juradoName = data.juradoName;
-  const scores = data.scores;
-  const sheetName = data.contest;
   const action = data.action;
-  
-  // Actions 'submit' or 'save' will share this same process for saving scores
+  const juradoName = data.juradoName;
+  const sheetName = data.contest;
 
-  logToSheet(`Recibida acción ${action} para el concurso ${sheetName} del jurado ${data.juradoName} con ${scores.length} puntuaciones.`); 
-
- // Default behavior: return config and numRows
-    // Get configuration first
-    let config;
-    try {
-      config = readConfig();
-    } catch (configError) {
-      // Return early with config error
-      return ContentService.createTextOutput(JSON.stringify({
-        error: `Error llegint configuració: ${configError.message}`,
-        status: "error"
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
- 
-
-  // Obtener la hoja de cálculo activa y la hoja de destino
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(config.CONCURS); // Asegúrate de que este nombre coincida con el de tu hoja
+   // Obtener la hoja de cálculo activa y la hoja de destino
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName); // Comprobar que este nombre coincida con el de tu hoja
   if (!sheet) {
-    return ContentService.createTextOutput(`No s'ha trobat el full per a les puntuacions: ${config.CONCURS}.`).setMimeType(ContentService.MimeType.TEXT);
+    return ContentService.createTextOutput(`No s'ha trobat el full per a les puntuacions: ${sheetName}.`).setMimeType(ContentService.MimeType.TEXT);
   }
 
-  // Reutiliza la columna del jurado si ya existe; así Guardar puede
-  // continuar una votación sin crear columnas duplicadas.
+  // Buscar la columna del juradoName, si ya existe, utilizamos la columna
+  // para continuar la votación sin crear columnas duplicadas.
   let juryCol = null;
   const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   for (let i = 0; i < headers.length; i++) {
@@ -53,11 +34,35 @@ function doPost(e) {
     sheet.getRange(1, juryCol).setValue(juradoName);
   }
 
-  // Inserta cada puntuación en la fila correspondiente
-  for (let i = 0; i < scores.length; i++) {
-    // +2 porque la primera fila es cabecera y los datos empiezan en la segunda
-    sheet.getRange(i + 2, juryCol).setValue(scores[i] === null ? "" : scores[i]);
+
+  if (action === 'saveScore' || action === 'submit ') {
+      const scores = Array.isArray(data.scores) ? data.scores : [];
+      logToSheet(`Recibida puntuación de ${juradoName} para el concurso ${sheetName} con ${scores.length} puntuaciones.`); 
+
+          // Inserta cada puntuación en la fila correspondiente
+      for (let i = 0; i < scores.length; i++) {
+        // +2 porque la primera fila es cabecera y los datos empiezan en la segunda
+        sheet.getRange(i + 2, juryCol).setValue(scores[i] === null ? "" : scores[i]);
+      }
+    } else if (action === 'saveRow' ) {
+        const rowIndex = Number(data.photoRowIndex !== undefined ? data.photoRowIndex : -1);
+        if (!Number.isInteger(rowIndex) || rowIndex < 0) {
+          return ContentService.createTextOutput(`Error: Invalid Photo row Index: ${rowIndex }`)
+            .setMimeType(ContentService.MimeType.TEXT);
+        }
+
+        const sheetRow = rowIndex + 2;
+        if (sheetRow > sheet.getLastRow()) {
+          return ContentService.createTextOutput(`Error: Photo row Index out of range: ${rowIndex }`)
+            .setMimeType(ContentService.MimeType.TEXT);
+        }
+
+        const score = data.score === null || data.score === "" ? "" : data.score;
+        sheet.getRange(sheetRow, juryCol).setValue(score);
+        return ContentService.createTextOutput("Success").setMimeType(ContentService.MimeType.TEXT);
   }
+
+
 
   // Devolver una respuesta para indicar que la operación fue exitosa
   // logToSheet('Devolver una respuesta para indicar que la operación fue exitosa');
