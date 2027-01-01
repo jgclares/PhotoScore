@@ -236,7 +236,6 @@
         }
 
         .menu-dropdown button {
-            display: block;
             width: 100%;
             padding: 0.75rem 1rem;
             border: none;
@@ -356,10 +355,10 @@
     </style>
 </head>
 <body class="text-gray-800 min-h-screen flex flex-col items-center p-6 pt-12">
-    <div class="page-menu" aria-label="Menú d'opcions">
+    <div id="page-menu-id" class="page-menu hidden" aria-label="Menú d'opcions">
         <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="page-menu-dropdown" title="Menú">☰</button>
         <div id="page-menu-dropdown" class="menu-dropdown">
-            <button id="save-scores-menu" type="button">Guardar</button>
+            <button id="save-scores-menu" type="button" class="hidden">Guardar</button>
             <button id="sort-score-menu" type="button">Ordenar por puntuación</button>
             <button id="sort-number-menu" type="button">Ordenar por número</button>
         </div>
@@ -426,6 +425,7 @@
             const startQuizButton = document.getElementById('start-quiz-button');
             const juradoNameSection = document.getElementById('jurado-name-section');
             const quizSection = document.getElementById('quiz-section');
+			const pageMenu = document.getElementById('page-menu-id');
             const quizGrid = document.getElementById('quiz-grid');
             const quizHeader = document.getElementById('quiz-header');
             const submitButton = document.getElementById('submit-button');
@@ -521,6 +521,7 @@
                     // Mostrar la secció del qüestionari
                     juradoNameSection.classList.add('hidden');
                     quizSection.classList.remove('hidden');
+					pageMenu.classList.remove('hidden');
                     quizGrid.innerHTML = '';
                     generateQuizGrid();
                     await restoreSavedScores(juradoName);
@@ -616,7 +617,7 @@
                 menuStatus.textContent = message;
                 menuStatus.classList.add('visible');
                 clearTimeout(statusTimer);
-                statusTimer = setTimeout(() => menuStatus.classList.remove('visible'), 8000);
+                statusTimer = setTimeout(() => menuStatus.classList.remove('visible'), 6000);
             };
 
             const applyScoresToGrid = () => {
@@ -644,7 +645,7 @@
                             scores[index] = score === null || score === '' || isNaN(Number(score)) ? null : Number(score);
                         });
                         applyScoresToGrid();
-                        showMenuStatus('Puntuacions guardades carregades.');
+                        showMenuStatus("S'han carregat les puntuacions guardades.");
                     }
                 } catch (error) {
                     console.error('Error carregant les puntuacions guardades:', error);
@@ -671,7 +672,7 @@
                     body: JSON.stringify(data),
                     headers: { 'Content-Type': 'application/json' }
                 })
-                .then(() => showMenuStatus('Puntuacions enviades per guardar.'))
+                .then(() => showMenuStatus('Puntuacions guardades.'))
                 .catch(error => {
                     console.error('Error guardant puntuacions:', error);
                     showMenuStatus('No s’han pogut guardar les puntuacions.');
